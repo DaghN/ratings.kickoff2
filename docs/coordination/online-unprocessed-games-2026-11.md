@@ -1,6 +1,13 @@
 # Online games that were never processed (Nov 2026)
 
-**Status (2026-11-28): steps 1a and 1b done; Steve's recalculation (step 2) runs next to the database.** His first run went at about 14 games a minute (06:34-06:37 UTC, 4.4 s per game: far from the database, §2), so he restarted it "locally" at about 06:47 UTC after our message (§5, "Recalculation too slow"). Second run, 06:50:42-06:52:50 UTC: from about 2,630 to 4,120 games on the live leaderboard, about 700 games a minute, so the end is expected around 08:40-09:15 UTC. Before that Steve converted **all tables to InnoDB** (§3, MyISAM). Steve backed up the live online database, then we uploaded the 17 files (read back identical; the Status page and a league page fine on live). His first try of the commands, before the upload, failed because they need the new scripts; live was unchanged by it (ratings and milestone holders checked). The step path is §0, the messages for Steve §5. Never upload `ops/config/` or `ops/.htaccess`.
+**Status (2026-11-29): done.** Steve backed up the live online database, we uploaded the 17 files (2026-11-28, read back identical), Steve converted **all tables to InnoDB** (§3, MyISAM), ran the recalculation next to the database and the last commands ("verified ok"), and added the one-minute job; he reported all done late on 2026-11-28. His first run went at about 14 games a minute (4.4 s per game: far from the database, §2); restarted "locally" after our message (§5, "Recalculation too slow"), it went at about 700 a minute.
+
+**Checked on live, 2026-11-29 01:51 UTC** (four normal pages: the rating leaderboard, one player's games, all games, and all games sorted unprocessed first):
+- All 17 players of the expected list (§4) have exactly the expected Elo at game 78521, read from each one's first game after it (Dagh 2502, Blazej 2526, Logos 2201, LORENZOL 2188, Micro 1633, …). The six who have not played since (GianniT, Steve, Durban, KONEY, Eternalstudent, JimBouki) show it on the leaderboard. The others have played since (Dagh 80 games), so today's leaderboard differs from the list.
+- Only the 5 games that cannot be processed by rule (§1) have no ratings; the 154 missed games are processed.
+- The newest games (to 78695, 25 minutes old) are processed, in order, with no gap in the ids.
+
+The step path is §0, the messages for Steve §5. Never upload `ops/config/` or `ops/.htaccess`.
 
 **Audience:** Dagh, Steve, agents. **Code:** `ops/includes/ops_game_queue.php` · `ops/modules/process_pending_games.php` · test `scripts/test_ops_game_queue.php`.
 
@@ -14,9 +21,9 @@
 |---|---|---|---|
 | 1a | Steve | Back up the live online database. No exemption from the web server's block is needed (§4, "Before the upload") | **Done 2026-11-28** |
 | 1b | Dagh + agent | Upload the 17 files below: preview, upload, read back, then load one online page at once | **Done 2026-11-28**: live unchanged since 2026-11-24 beforehand; read back identical; Status and a league page without errors. The live versions from before are kept locally (git-ignored `_notes/live-before-2026-11-28/`); the two new files had none |
-| 2 | Steve | Recalculate next to the database with the commands in §4 step 2–6 (about 2½ hours). He needs the folders `ops` and `includes` from the web server after 1b, and a `work-targets.ini` target for that database | Tested locally at full size |
-| 3a | Steve | Add the one-minute job (§5) next to the midnight job; tell Dagh | Line ready |
-| 3b | Agent | Compare live with the expected ratings (§4), then mark this doc, `PROJECT_MEMORY.md` and `ladder-ops-platform.md` done | Expected list ready |
+| 2 | Steve | Recalculate next to the database with the commands in §4 step 2–6 (about 2½ hours). He needs the folders `ops` and `includes` from the web server after 1b, and a `work-targets.ini` target for that database | **Done 2026-11-28**, next to the database ("verified ok") |
+| 3a | Steve | Add the one-minute job (§5) next to the midnight job; tell Dagh | **Done 2026-11-28** |
+| 3b | Agent | Compare live with the expected ratings (§4), then mark this doc, `PROJECT_MEMORY.md` and `ladder-ops-platform.md` done | **Done 2026-11-29**: all 17 as expected (Status above) |
 
 1a, 1b and 2 belong on the same day: from 1b on, new games are stored by the new rules (§3, faults 10–13), and the recalculation puts all of history on the same rules. Best before **Dec 1 00:00 UTC**, when the November league closes.
 
@@ -130,7 +137,7 @@ The medals of some past activity leagues, and the league milestones that follow 
 - The command sequence in §4 with only the two folders `ops` and `includes`, while ten games arrived: the games waited, were processed afterwards, today stayed open, `run_verify_ops_sim.php` 0 failures, every table identical to a run that knew all games from the start.
 - Full recalculation with the old and the new scripts, faults 1-9 only: identical in every table.
 
-**Not tested:** the live server, the game app's reaction to a slower reply, and a recalculation at today's size.
+**Not tested beforehand:** the live server, the game app's reaction to a slower reply, and a recalculation at today's size. The live server and today's size went through on 2026-11-28 (Status above).
 
 ---
 
